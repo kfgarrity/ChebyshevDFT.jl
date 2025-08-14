@@ -35,7 +35,7 @@ function F(rs,A,x0,b,c)
     
 end
 
-function e_LDA_sp(n, ζ)
+function e_LDA_sp(n, ζ; exx = 0.0)
 
     
 #    n=rho_up+rho_dn
@@ -92,12 +92,12 @@ function e_LDA_sp(n, ζ)
     ec = e_c_p + e_c_s * (f/ff2_0) * (1 + β * ζ^4)
 
     #print([2*ex, 2*ec])
-    return (ex + 2.0*ec)  #2 for rydberg !?
+    return (ex * (1 - exx) + 2.0*ec)  #2 for rydberg !?
     #return (ex)
 end
 
 
-function e_LDA(rho)
+function e_LDA(rho; exx = 0.0)
 
 #    println("rho $rho")
     
@@ -128,11 +128,11 @@ function e_LDA(rho)
 
     #println([2*eps_x, 2*eps_c])
     
-    return 2*(eps_x + eps_c)
+    return 2*(eps_x * ( 1 - exx) + eps_c)
     
 end
 
-function v_LDA_sp(rho_up, rho_dn)
+function v_LDA_sp(rho_up, rho_dn; exx = 0.0)
 
         
     function eup(x)
@@ -140,7 +140,7 @@ function v_LDA_sp(rho_up, rho_dn)
         rhot = max(x+rho_dn, 1e-100)
         ζ = (x - rho_dn)/rhot
 
-        return rhot*e_LDA_sp(rhot, ζ) / 2.0
+        return rhot*e_LDA_sp(rhot, ζ, exx=exx) / 2.0
     end
 
     function edn(x)
@@ -148,7 +148,7 @@ function v_LDA_sp(rho_up, rho_dn)
         rhot = max(rho_up+x, 1e-100)
         ζ = (rho_up - x)/rhot
 
-        return rhot*e_LDA_sp(rhot, ζ) / 2.0
+        return rhot*e_LDA_sp(rhot, ζ, exx=exx) / 2.0
     end
     
     vup = ForwardDiff.derivative(eup ,rho_up)
@@ -160,12 +160,13 @@ function v_LDA_sp(rho_up, rho_dn)
     
 end
 
-function v_LDA(rho)
+function v_LDA(rho; exx = 0.0)
     rho = max(rho, 1e-100)
     
-    ONE = e_LDA(rho)
+    ONE = e_LDA(rho, exx=exx)
 
-    TWO = rho * ForwardDiff.derivative(e_LDA , rho)
+
+    TWO = rho * ForwardDiff.derivative(    t -> e_LDA(t, exx=exx) , rho)
 
     #println("lda ", rho, " ", ONE, " " , TWO)
     
@@ -173,17 +174,17 @@ function v_LDA(rho)
     
 end
 
-function E_LDA(rho_r; atol=1e-7)
+function E_LDA(rho_r; atol=1e-7, exx=0.0)
 
-    EN = 4*pi*QuadGK.quadgk( x-> rho_r(x)* e_LDA( rho_r(x) ) * x^2, 0.0, 70.0, atol=atol )[1]
+    EN = 4*pi*QuadGK.quadgk( x-> rho_r(x)* e_LDA( rho_r(x), exx=exx ) * x^2, 0.0, 70.0, atol=atol )[1]
 
     return EN
     
 end
 
-function V_LDA_TOT(rho_r; atol=1e-7)
+function V_LDA_TOT(rho_r; atol=1e-7, exx=0.0)
 
-    EN = 4*pi*QuadGK.quadgk( x-> rho_r(x)* v_LDA( rho_r(x) ) * x^2, 0.0, 70.0, atol=atol )[1]
+    EN = 4*pi*QuadGK.quadgk( x-> rho_r(x)* v_LDA( rho_r(x), exx=exx ) * x^2, 0.0, 70.0, atol=atol )[1]
 
     return EN
     

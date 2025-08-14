@@ -337,7 +337,7 @@ function calc_energy(rho_rs_M_LM,
     #println("ENERGY HARTREE: $e_hart")
     e_exx = 0.0
     if exx > 1e-12
-        e_exx = calc_energy_exx(VX_LM, VECTS, filling, g, N, M, mix_lm, lmax, nspin, big_code, lm_dict)
+        e_exx =   calc_energy_exx(VX_LM, VECTS, filling, g, N, M, mix_lm, lmax, nspin, big_code, lm_dict)
     end
     #println("ENERGY EXX:     $e_exx")
     e_ke = 0.0
@@ -3064,7 +3064,7 @@ function vhart(rhor2, D2, V_L, g, M, l, m, MP, gbvals2)
     
 end
 
-function vxc_LM(rho_rs_M, drho_rs_M, g, M, N, funlist, gga, nspin, lmax, lmaxrho, LEB, R, invS, gbvals2, loopmax)
+function vxc_LM(rho_rs_M, drho_rs_M, g, M, N, funlist, gga, nspin, lmax, lmaxrho, LEB, R, invS, gbvals2, loopmax, exx)
 
     begin
         #get vxc in r space
@@ -3128,18 +3128,18 @@ function vxc_LM(rho_rs_M, drho_rs_M, g, M, N, funlist, gga, nspin, lmax, lmaxrho
     @inbounds @threads for ntp = 1:LEB.N
         theta = LEB.θ[ntp]
         if !ismissing(funlist) && funlist != :lda_internal
-            vrho, vsigma, erho =  EXC_get_ve( (@view rho_rs_M[:,:, 1, 1]), (@view rho[:,1:nspin,ntp])/sqrt(4*pi)  , funlist, (@view drho[:,1:nspin,:,ntp])/sqrt(4*pi), theta, gga, R)
+            vrho, vsigma, erho =  EXC_get_ve( (@view rho_rs_M[:,:, 1, 1]), (@view rho[:,1:nspin,ntp])/sqrt(4*pi)  , funlist, (@view drho[:,1:nspin,:,ntp])/sqrt(4*pi), theta, gga, R, exx=exx)
             VSIGMA_tp[:,:,ntp] = vsigma 
             VRHO_tp[:,:,ntp] = vrho
             ERHO_tp[:,ntp] = erho
         else
             if nspin == 1
-                v = v_LDA.(rho[:, 1, ntp] * sqrt(4*pi)/ (4*pi))
+                v = v_LDA.(rho[:, 1, ntp] * sqrt(4*pi)/ (4*pi), exx=exx)
                 VRHO_tp[:,1,ntp] = v
-                e = e_LDA.(rho[:, 1, ntp] * sqrt(4*pi)/ (4*pi))
+                e = e_LDA.(rho[:, 1, ntp] * sqrt(4*pi)/ (4*pi), exx=exx)
                 ERHO_tp[:,ntp] = e
             elseif nspin == 2
-                v = v_LDA_sp.(rho[:, 1, ntp][:] * sqrt(4*pi)/ (4*pi) ,  rho[:, 2, ntp][:] * sqrt(4*pi)/ (4*pi))
+                v = v_LDA_sp.(rho[:, 1, ntp][:] * sqrt(4*pi)/ (4*pi) ,  rho[:, 2, ntp][:] * sqrt(4*pi)/ (4*pi), exx=exx)
                 VRHO_tp[:,1:2,ntp] = reshape(vcat(v...), nspin,M+1)'
 
                 r = rho[:,1,ntp] + rho[:,2,ntp]
@@ -3147,7 +3147,7 @@ function vxc_LM(rho_rs_M, drho_rs_M, g, M, N, funlist, gga, nspin, lmax, lmaxrho
                 
                 #                e = e_LDA_sp.( rho[:, 1, ntp][:] * sqrt(4*pi)/ (4*pi) ,  rho[:, 2, ntp][:] * sqrt(4*pi)/ (4*pi))
 
-                e = e_LDA_sp.( r * sqrt(4*pi)/ (4*pi) ,  ζ)
+                e = e_LDA_sp.( r * sqrt(4*pi)/ (4*pi) ,  ζ, exx=exx)
                 ERHO_tp[:,ntp] = e
                 
             else
@@ -3383,7 +3383,7 @@ function solve_small(V_C, V_L, VH_LM, VXC_LM, VX_LM, D2, S, nspin, lmax, lmaxrho
                     if exx > 1e-12
                         #VLM += 4*pi*VX_LM[:,:,spin, l+1,l+m+1]/(4*pi)
 #                        VLM_old = deepcopy(VLM)
-                        VLM += VX_LM[:,:,spin, l+1,l+m+1, l+1, l+m+1]
+                        VLM += VX_LM[:,:,spin, l+1,l+m+1, l+1, l+m+1] 
 
                         #                        println("size VLM_old ", size(VLM_old ), " size VX ", size(VX_LM[:,:,spin, l+1,l+m+1, l+1, l+m+1]))
 #                        println("sum abs  XX $l $m  ", sum(abs.( VX_LM[:,:,spin, l+1,l+m+1, l+1, l+m+1])))
@@ -3481,7 +3481,7 @@ function solve_big(V_C, V_L, VH_LM, VXC_LM, VX_LM, D2, S, nspin, lmax, lmaxrho, 
                             if exx > 1e-12
                                 @tturbo for i = 1:Nsmall
                                     for j = 1:Nsmall
-                                        VLM[i,j] += (VX_LM[i,j,spin, l+1,l+m+1, l2+1, l2+m2+1])
+                                        VLM[i,j] += (VX_LM[i,j,spin, l+1,l+m+1, l2+1, l2+m2+1]) 
                                     end
                                 end
                             end
@@ -3673,7 +3673,7 @@ function getsigma(rho, drho, nspin, r, theta)
     end
     return sigma #, drho_temp
 end
-function EXC_get_ve(nmean, n, funlist, drho, theta, gga, r)
+function EXC_get_ve(nmean, n, funlist, drho, theta, gga, r; exx = 0.0)
 
     nspin = size(n)[2]
 
@@ -3694,15 +3694,23 @@ function EXC_get_ve(nmean, n, funlist, drho, theta, gga, r)
     rho = collect(n')
    
     for (c_fun,fun) in enumerate(funlist)
+        if occursin("lda_c", String(fun.identifier)) || occursin("gga_c", String(fun.identifier))
+            f = 1.0
+        elseif occursin("lda_x", String(fun.identifier)) || occursin("gga_x", String(fun.identifier))
+            f = (1 - exx)
+        else
+            println("error with fun identifier $(fun.identifier)")
+            f = 1.0
+        end
         if gga
             ret = evaluate(fun, rho=rho, sigma=collect(sigma) )
-            vsigma += collect(ret.vsigma)'
+            vsigma += f * collect(ret.vsigma)'
         else
             ret = evaluate(fun, rho=rho)
         end
 
-        vrho += ret.vrho'
-        erho += ret.zk[:]
+        vrho += f * ret.vrho'
+        erho += f * ret.zk[:]
         
     end
 
@@ -4010,7 +4018,7 @@ function dft(; fill_str = missing, g = missing, N = -1, M = -1, Z = 1.0, niters 
         
         #println("vxc")
         if funlist != :none && funlist != :hydrogen
-            VXC_LM, vxc_tp, exc_tp, VSIGMA_tp, EXC_LM, VXC_LM_M = vxc_LM( rho_rs_M, drho_rs_M_LM, g, M, N, funlist, gga, nspin, lmax, lmaxrho, LEB, R, invS, gbvals2, loopmax)
+            VXC_LM, vxc_tp, exc_tp, VSIGMA_tp, EXC_LM, VXC_LM_M = vxc_LM( rho_rs_M, drho_rs_M_LM, g, M, N, funlist, gga, nspin, lmax, lmaxrho, LEB, R, invS, gbvals2, loopmax, exx)
 
             #println("VXC_LM_M ", VXC_LM_M[1])
             Vin += VXC_LM_M[:,:,1:loopmax+1, 1:loopmax*2+1] * 2.0
