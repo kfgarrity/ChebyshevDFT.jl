@@ -734,7 +734,7 @@ function gen_basis(dat,  energy_max, nmax)
     val_dn = zeros(Int64, 0,4)
     cond_dn = zeros(Int64, 0,4)
 
-#    println("nmax $nmax  lmax $(dat.lmax)")
+    println("nmax $nmax  lmax $(dat.lmax)")
 
 
     n_good = Dict()
@@ -1251,7 +1251,7 @@ function make_ham_main(locs_i_up_ID,locs_j_up_ID,locs_i_dn_ID,locs_j_dn_ID,locs_
 #    locs_j = zeros(Int64, 2)
 
 
-    @time @threads for ii = 1:length(good_list)  #@threads 
+    @time for ii = 1:length(good_list)  #@threads 
         i = good_list[ii]
         id = threadid()
         htempX = 0.0 #for some reason the variable name h was causing problems with threads
@@ -2971,7 +2971,7 @@ end
 
 
 
-function run_CI(dat, nexcite; energy_max = 1000000000000.0, nmax = 1000000, dense=false, symmetry=false, Z0=1.0, thr = 1e-10, n_target = n_target)
+function run_CI(dat, nexcite; energy_max = 1000000000000.0, nmax = 1000000, dense=false, symmetry=false, Z0=1.0, thr = 1e-10, n_target = missing)
 
     println("clear")
     @time cleardict()

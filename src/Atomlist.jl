@@ -91,3 +91,12 @@ atoms["Bi"] =  83
 atoms["Po"] =  84
 atoms["At"] =  85
 atoms["Rn"] =  86
+
+
+zatoms = Dict()
+for k in keys(atoms)
+    atoms[Symbol(k)] = atoms[k]
+    zatoms[atoms[k]] = Symbol(k)
+    
+end
+    

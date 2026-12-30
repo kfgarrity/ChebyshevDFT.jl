@@ -27,10 +27,11 @@ tol_var=1e-5
                                                  conv_thr = 1e-11, lmaxrho = 0, mix_lm = false, orthogonalize=false);
 
 
-        ArrI, ArrJ, ArrH, H, vals, vects, basis_up, basis_dn, s_up, s_dn, denmat, VECTS_new_ref, keep_dict = ChebyshevDFT.CI.run_CI(dat_he_s8, 2, nmax = [50, 0], dense=false, symmetry=true);
+        ArrI, ArrJ, ArrH, H, vals, vects, basis_up, basis_dn, s_up, s_dn, denmat, VECTS_new_ref, keep_dict = ChebyshevDFT.CI.run_CI(dat_he_s8, 2, nmax = [109, 0], dense=false, symmetry=true);
 
         dvals, dvects = eigen(Hermitian(denmat[:,:,1,1,1]));
         dat_he_temp2 = deepcopy(dat_he_s8);
+        println("size $(size(dvects))   $(size(dat_he_temp2.VECTS_small))")
         dat_he_temp2.VECTS_small[:,:,1,1,1] = dvects[:,end:-1:1];
         dat_he_temp2.VECTS_small[:,:,2,1,1] = dvects[:,end:-1:1];
 

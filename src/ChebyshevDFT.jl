@@ -19,7 +19,7 @@ AngularIntegration.fill_gaunt()
 include("LDA.jl")
 include("UseLibxc.jl")
 
-#include("Hartree.jl")
+include("Hartree.jl")
 #include("SCF.jl")
 #include("Inverse.jl")
 
@@ -39,5 +39,7 @@ include("GalerkinDFT.jl")
 include("CI.jl")
 
 include("GalerkinInverse.jl")
+
+include("molDFT.jl")
 
 end # module

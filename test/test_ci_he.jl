@@ -27,6 +27,7 @@ tol_var=1e-5
                                                  conv_thr = 1e-11, lmaxrho = 0, mix_lm = false, orthogonalize=false);
 
         arrI,arrJ,arrH,h_sonly,s_up, s_dn = ChebyshevDFT.CI.construct_ham(dat_he_p8, 2, nmax = [40, 0], dense=false, symmetry=true);
+        h_sonly = sparse(arrI,arrJ,arrH)
         vals, vects = eigs(h_sonly, which=:SR); 
 
         #extrapolated, see TABLE IX. "L"-limit energies E L, increments LlEL, and errors, in atomic units.
@@ -35,6 +36,7 @@ tol_var=1e-5
 #        2.879028765
         
         arrI,arrJ,arrH,h_sp,s_up, s_dn = ChebyshevDFT.CI.construct_ham(dat_he_p8, 2, nmax = [35, 30], dense=false, symmetry=true);
+        h_sp = sparse(arrI,arrJ,arrH)
         vals, vects = eigs(h_sp, which=:SR); 
         @test abs(vals[1] - -2.900516220) < 1e-4   #2.900516220 largest basis
 

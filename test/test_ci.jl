@@ -40,7 +40,8 @@ tol_var=1e-5
                                                      niters = 1, mix = 0.0, exc=:hydrogen, exx=1.0, lmax = 1, conv_thr = 1e-11, lmaxrho = 0, mix_lm = false, orthogonalize=false);
 
         #ci with hydrogen orbitals
-        arrI,arrJ,arrH,h, s_up, s_dn = ChebyshevDFT.CI.construct_ham(dat_he_NONE_p, 2, nmax = 2, dense=true);
+        arrI,arrJ,arrH,h, s_up, s_dn = ChebyshevDFT.CI.construct_ham(dat_he_NONE_p, 2, nmax = [2,1], dense=true);
+        h = collect(sparse(arrI, arrJ, arrH))
         valsME, vectsME = eigen(h);
         @test abs(valsME[1] - vals[1]) < 1e-7
 

@@ -1,6 +1,6 @@
 
 
-using ChebyshevQuantum
+#using ChebyshevQuantum
 using ChebyshevDFT
 using Test
 using Suppressor
@@ -84,3 +84,22 @@ end
 end
 
 
+
+
+@testset "test ne" begin
+
+    @suppress begin
+
+        energy_lda_ne_nist = -128.233481
+        eval_lda_ne_nist = -30.305855
+        
+        galF = ChebyshevDFT.Galerkin.makegal(70, 0, 20.0, α = 0.1, M = 200, orthogonalize=false);
+
+        dat_ne_lda = ChebyshevDFT.GalerkinDFT.dft(Z=10.0,  fill_str = "Ne", g = galF, exc = :lda);
+
+        @test abs(energy_lda_ne_nist - dat_ne_lda.etot) < tol_var
+        
+    end    
+
+    
+end

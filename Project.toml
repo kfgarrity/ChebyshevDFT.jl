@@ -1,7 +1,7 @@
 name = "ChebyshevDFT"
 uuid = "758fd55d-7a16-489d-91c5-026d66c02e0c"
-authors = ["kfgarrity <kevin.garrity@nist.gov>"]
 version = "0.1.0"
+authors = ["kfgarrity <kevin.garrity@nist.gov>"]
 
 [deps]
 Arpack = "7d9fca2a-8960-54d3-9f78-7d1dccf2cb97"
