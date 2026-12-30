@@ -2,7 +2,7 @@ module ChebyshevDFT
 
 greet() = print("Hello World!")
 
-#using ChebyshevQuantum
+
 
 include("AngMom.jl")
 using ..AngMom:construct_real_gaunt_indirect

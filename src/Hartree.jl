@@ -1,8 +1,9 @@
 module Hartree
 using LinearAlgebra
-#using ChebyshevQuantum
+
 using QuadGK
 
+#=
 function V_H(N, n, Rmax)
 
     
@@ -86,7 +87,7 @@ function V_H2(N, n, Rmax)
     return CC
     
 end
-
+=#
 
 function V_H3(rho,r,w,Ham ,Rmax, rall, nel; ig1=missing, l = 0)
 
